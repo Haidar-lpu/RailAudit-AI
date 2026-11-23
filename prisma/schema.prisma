@@ -1,0 +1,275 @@
+// Prisma Schema for RailAudit AI — Railway Food Quality Audit Platform
+// Database Provider: PostgreSQL
+// Version: Prisma 5.22.0
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  PASSENGER
+  ADMIN
+  AUDITOR
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum VendorStatus {
+  ACTIVE
+  UNDER_REVIEW
+  SUSPENDED
+  BLACKLISTED
+}
+
+enum ComplaintCategory {
+  FOOD_CONTAMINATION
+  SPOILED_FOOD
+  POOR_HYGIENE
+  FOOD_QUALITY
+  PACKAGING_ISSUE
+  OTHER
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  UNDER_INVESTIGATION
+  RESOLVED
+  REJECTED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+/// Platform Users (Passengers, Administrators, and Field Audit Officers)
+model User {
+  id           String     @id @default(uuid())
+  fullName     String
+  email        String     @unique
+  phone        String?    @unique
+  passwordHash String?    // Nullable for prototype/demo accounts; required for auth in Phase 3
+  role         UserRole   @default(PASSENGER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relationships
+  complaintsSubmitted   Complaint[]              @relation("SubmittedComplaints")
+  assignmentsReceived   ComplaintAssignment[]    @relation("AuditorAssignments")
+  assignmentsCreated    ComplaintAssignment[]    @relation("AdminAssignments")
+  investigations        Investigation[]          @relation("AuditorInvestigations")
+  statusHistoryChanges  ComplaintStatusHistory[] @relation("UserStatusChanges")
+  sessions              Session[]
+
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+/// Server Session Store for Session-Based Authentication (Phase 3)
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionToken])
+  @@map("sessions")
+}
+
+/// Licensed Railway Catering Vendors, Base Kitchens, and Pantry Contractors
+model Vendor {
+  id            String       @id @default(uuid())
+  vendorName    String
+  licenseNumber String       @unique
+  contactPerson String?
+  phone         String?
+  email         String?
+  station       String
+  railwayZone   String
+  address       String?
+  status        VendorStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  // Relationships
+  complaints     Complaint[]
+  investigations Investigation[]
+
+  @@index([station])
+  @@index([railwayZone])
+  @@index([status])
+  @@map("vendors")
+}
+
+/// Passenger Food-Quality and Hygiene Complaints
+model Complaint {
+  id                   String            @id @default(uuid())
+  complaintNumber      String            @unique // Unique public tracking ID (automatically indexed by PostgreSQL via unique constraint)
+  submittedById        String
+  vendorId             String?
+  trainNumber          String
+  trainName            String?
+  stationName          String
+  journeyDate          DateTime
+  coachNumber          String?
+  seatNumber           String?
+  pnrNumber            String?
+  foodItem             String
+  complaintDescription String            @db.Text
+  category             ComplaintCategory // Original passenger-selected category (immutable baseline)
+
+  // AI Classification Fields (Phase 5)
+  // Ensures AI categorization never silently overwrites the passenger's authentic selection.
+  aiPredictedCategory       ComplaintCategory?
+  aiConfidenceScore         Float?
+  aiClassificationReasoning String?            @db.Text
+  aiModelVersion            String?
+  aiClassifiedAt            DateTime?
+  aiClassificationStatus    String?            @default("PENDING")
+
+  status               ComplaintStatus   @default(SUBMITTED)
+  priority             Priority          @default(MEDIUM)
+  resolvedAt           DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  // Relationships
+  // Referential constraint: Restrict deletion of parent user if complaints exist
+  submittedBy   User                     @relation("SubmittedComplaints", fields: [submittedById], references: [id], onDelete: Restrict)
+  // Referential constraint: Nullify vendor reference if vendor is de-listed, preserving complaint record
+  vendor        Vendor?                  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  // Referential constraint: ComplaintImage cascades on deletion (accessory attachment)
+  images        ComplaintImage[]
+  // Referential constraint: Restrict deletion if assignments, investigations or audit history exist
+  assignments   ComplaintAssignment[]
+  investigations Investigation[]
+  statusHistory ComplaintStatusHistory[]
+
+  // Indexes for high-frequency queries and dashboard analytics
+  // Note: Redundant @@index([complaintNumber]) was removed since @unique already provides a B-tree index
+  @@index([status])
+  @@index([priority])
+  @@index([journeyDate])
+  @@index([submittedById])
+  @@index([vendorId])
+  @@index([trainNumber])
+  @@index([status, priority])
+  @@map("complaints")
+}
+
+/// Image Metadata for Evidence Photos Attached to Complaints
+model ComplaintImage {
+  id               String    @id @default(uuid())
+  complaintId      String
+  imageUrl         String
+  publicId         String?   // Cloudinary public identifier (for Phase 4)
+  originalFileName String
+  mimeType         String
+  fileSize         Int
+  createdAt        DateTime  @default(now())
+
+  // Relationships
+  // Deliberate Cascade: Image metadata is an accessory attachment to Complaint
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+  @@map("complaint_images")
+}
+
+/// Auditor Case Assignment History (Maintains complete assignment trail)
+model ComplaintAssignment {
+  id          String   @id @default(uuid())
+  complaintId String
+  auditorId   String
+  assignedById String
+  assignedAt  DateTime @default(now())
+  isActive    Boolean  @default(true)
+
+  // Relationships
+  // Referential constraint: Restrict deletion of complaint to preserve audit assignment trail
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict)
+  auditor    User      @relation("AuditorAssignments", fields: [auditorId], references: [id], onDelete: Restrict)
+  assignedBy User      @relation("AdminAssignments", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([complaintId])
+  @@index([auditorId])
+  @@index([assignedById])
+  @@index([isActive])
+  @@map("complaint_assignments")
+}
+
+/// Audit Officer Field Investigations and Inspection Records
+model Investigation {
+  id                 String    @id @default(uuid())
+  complaintId        String
+  auditorId          String
+  vendorId           String?
+  findings           String    @db.Text
+  inspectionLocation String
+  actionTaken        String?
+  outcome            String?
+  inspectedAt        DateTime
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  // Relationships
+  // Referential constraint: Restrict deletion of complaint to preserve investigation records
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict)
+  auditor   User      @relation("AuditorInvestigations", fields: [auditorId], references: [id], onDelete: Restrict)
+  vendor    Vendor?   @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@index([complaintId])
+  @@index([auditorId])
+  @@index([vendorId])
+  @@map("investigations")
+}
+
+/// Auditable Complaint Status Transition History Timeline
+model ComplaintStatusHistory {
+  id             String           @id @default(uuid())
+  complaintId    String
+  previousStatus ComplaintStatus?
+  newStatus      ComplaintStatus
+  changedById    String?
+  remarks        String?
+  changedAt      DateTime         @default(now())
+
+  // Relationships
+  // Referential constraint: Restrict deletion of complaint to protect immutable history trail
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict)
+  // Referential constraint: Restrict deletion of user who recorded a status transition to protect audit history integrity
+  changedBy User?     @relation("UserStatusChanges", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([complaintId])
+  @@index([changedById])
+  @@index([changedAt])
+  @@map("complaint_status_history")
+}

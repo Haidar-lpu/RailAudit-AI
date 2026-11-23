@@ -1,0 +1,28 @@
+{
+  "model_version": "rail-audit-tfidf-logreg-v1.0.0",
+  "algorithm": "TF-IDF + LogisticRegression (Multinomial)",
+  "trained_at": "2026-11-08T14:23:31.725391Z",
+  "dataset_size": 76,
+  "train_samples": 60,
+  "test_samples": 16,
+  "classes": [
+    "FOOD_CONTAMINATION",
+    "SPOILED_FOOD",
+    "POOR_HYGIENE",
+    "FOOD_QUALITY",
+    "PACKAGING_ISSUE",
+    "OTHER"
+  ],
+  "metrics": {
+    "accuracy": 0.5625,
+    "macro_precision": 0.6528,
+    "macro_recall": 0.5833,
+    "macro_f1": 0.5984,
+    "weighted_f1": 0.569
+  },
+  "confidence_thresholds": {
+    "high": 0.7,
+    "medium": 0.5,
+    "low": "<0.50 (manual review required)"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "model_version": "rail-audit-tfidf-logreg-v1.0.0",
+  "evaluated_at": "2026-11-08T14:23:31.726279Z",
+  "confusion_matrix": [
+    [
+      2,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ]
+  ],
+  "classes": [
+    "FOOD_CONTAMINATION",
+    "SPOILED_FOOD",
+    "POOR_HYGIENE",
+    "FOOD_QUALITY",
+    "PACKAGING_ISSUE",
+    "OTHER"
+  ],
+  "classification_report": {
+    "FOOD_CONTAMINATION": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.6666666666666666,
+      "support": 3.0
+    },
+    "SPOILED_FOOD": {
+      "precision": 0.25,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.2857142857142857,
+      "support": 3.0
+    },
+    "POOR_HYGIENE": {
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.5714285714285714,
+      "support": 3.0
+    },
+    "FOOD_QUALITY": {
+      "precision": 0.5,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.4,
+      "support": 3.0
+    },
+    "PACKAGING_ISSUE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "OTHER": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 2.0
+    },
+    "accuracy": 0.5625,
+    "macro avg": {
+      "precision": 0.6527777777777778,
+      "recall": 0.5833333333333334,
+      "f1-score": 0.5984126984126984,
+      "support": 16.0
+    },
+    "weighted avg": {
+      "precision": 0.609375,
+      "recall": 0.5625,
+      "f1-score": 0.569047619047619,
+      "support": 16.0
+    }
+  }
+}
