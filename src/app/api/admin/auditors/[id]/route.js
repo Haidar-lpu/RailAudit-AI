@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth.js';
 import { updateUserStatus, updateUserProfile, getUserById } from '@/services/db/users.js';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request, { params }) {
   try {
