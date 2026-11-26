@@ -5,7 +5,8 @@ import { getInvestigationById } from '@/services/db/investigations.js';
 export async function GET(request, { params }) {
   try {
     const user = await requireRole(['ADMIN', 'AUDITOR']);
-    const { id } = params;
+    const resolvedParams = await params;
+    const id = resolvedParams?.id;
 
     const investigation = await getInvestigationById(id);
 

@@ -37,8 +37,9 @@ export default async function PassengerComplaintsPage({ searchParams }) {
     redirect('/login?redirect=/passenger/complaints');
   }
 
-  const selectedStatus = searchParams?.status || undefined;
-  const searchQuery = searchParams?.search || undefined;
+  const resolvedSearchParams = await searchParams;
+  const selectedStatus = resolvedSearchParams?.status || undefined;
+  const searchQuery = resolvedSearchParams?.search || undefined;
 
   const { complaints, totalCount } = await getPassengerComplaints(user.id, {
     status: selectedStatus,

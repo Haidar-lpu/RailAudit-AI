@@ -26,15 +26,16 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminComplaintsPage({ searchParams }) {
-  const search = searchParams?.search || '';
-  const status = searchParams?.status || '';
-  const category = searchParams?.category || '';
-  const priority = searchParams?.priority || '';
-  const vendorId = searchParams?.vendorId || '';
-  const journeyDate = searchParams?.journeyDate || '';
-  const submissionDate = searchParams?.submissionDate || '';
-  const sort = searchParams?.sort || 'desc';
-  const page = parseInt(searchParams?.page || '1', 10);
+  const resolvedSearchParams = await searchParams;
+  const search = resolvedSearchParams?.search || '';
+  const status = resolvedSearchParams?.status || '';
+  const category = resolvedSearchParams?.category || '';
+  const priority = resolvedSearchParams?.priority || '';
+  const vendorId = resolvedSearchParams?.vendorId || '';
+  const journeyDate = resolvedSearchParams?.journeyDate || '';
+  const submissionDate = resolvedSearchParams?.submissionDate || '';
+  const sort = resolvedSearchParams?.sort || 'desc';
+  const page = parseInt(resolvedSearchParams?.page || '1', 10);
   const limit = 15;
 
   const [complaintData, vendors] = await Promise.all([

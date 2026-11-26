@@ -36,7 +36,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AuditorComplaintDetailPage({ params }) {
-  const { id } = params;
+  const resolvedParams = await params;
+  const id = resolvedParams?.id;
   const currentUser = await getCurrentUser();
   const auditorId = currentUser?.role === 'AUDITOR' ? currentUser.id : 'usr-aud-01';
 
@@ -212,7 +213,7 @@ export default async function AuditorComplaintDetailPage({ params }) {
                     <div key={img.id || i} className="group relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 aspect-video">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={img.imageUrl}
+                        src={img.id ? `/api/complaints/${complaint.id}/images/${img.id}` : img.imageUrl}
                         alt={img.originalFileName || `Evidence ${i + 1}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       />

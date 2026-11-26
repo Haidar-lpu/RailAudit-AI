@@ -37,16 +37,18 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function ComplaintDetailPage({ params }) {
+  const resolvedParams = await params;
+  const id = resolvedParams?.id;
   const user = await getCurrentUser();
   if (!user) {
-    redirect(`/login?redirect=/passenger/complaints/${params.id}`);
+    redirect(`/login?redirect=/passenger/complaints/${id}`);
   }
 
   let complaint = null;
   let accessDenied = false;
 
   try {
-    complaint = await getPassengerComplaintById(params.id, user.id, user.role);
+    complaint = await getPassengerComplaintById(id, user.id, user.role);
   } catch (err) {
     if (err instanceof AuthorizationError) {
       accessDenied = true;
@@ -206,7 +208,7 @@ export default async function ComplaintDetailPage({ params }) {
                       <div className="aspect-video bg-slate-200 relative overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={img.imageUrl}
+                          src={img.id ? `/api/complaints/${complaint.id}/images/${img.id}` : img.imageUrl}
                           alt={img.originalFileName || `Evidence ${idx + 1}`}
                           className="w-full h-full object-cover"
                         />

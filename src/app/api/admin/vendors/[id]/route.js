@@ -12,7 +12,8 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: 'Access forbidden: Administrator authority required.' }, { status: 403 });
     }
 
-    const { id } = params;
+    const resolvedParams = await params;
+    const id = resolvedParams?.id;
     const vendor = await getVendorById(id);
     if (!vendor) {
       return NextResponse.json({ error: 'Vendor not found.' }, { status: 404 });
@@ -35,7 +36,8 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ error: 'Access forbidden: Administrator authority required.' }, { status: 403 });
     }
 
-    const { id } = params;
+    const resolvedParams = await params;
+    const id = resolvedParams?.id;
     const body = await request.json();
 
     let updated = null;

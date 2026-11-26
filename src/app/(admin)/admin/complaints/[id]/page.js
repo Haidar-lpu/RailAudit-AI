@@ -33,7 +33,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminComplaintDetailPage({ params }) {
-  const { id } = params;
+  const resolvedParams = await params;
+  const id = resolvedParams?.id;
 
   const [complaint, availableAuditors] = await Promise.all([
     getComplaintById(id),
@@ -162,7 +163,7 @@ export default async function AdminComplaintDetailPage({ params }) {
                       <div className="aspect-video bg-slate-200 relative overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={img.imageUrl}
+                          src={img.id ? `/api/complaints/${complaint.id}/images/${img.id}` : img.imageUrl}
                           alt={img.originalFileName || `Evidence ${idx + 1}`}
                           className="w-full h-full object-cover"
                         />

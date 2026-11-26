@@ -30,7 +30,8 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    const { id: complaintId } = params;
+    const resolvedParams = await params;
+    const complaintId = resolvedParams?.id;
     const body = await request.json();
     const newStatus = body.newStatus || body.status;
     const { remarks } = body;

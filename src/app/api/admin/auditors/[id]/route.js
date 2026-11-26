@@ -13,7 +13,8 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: 'Access forbidden: Administrator authority required.' }, { status: 403 });
     }
 
-    const { id } = params;
+    const resolvedParams = await params;
+    const id = resolvedParams?.id;
     const auditor = await getUserById(id);
     if (!auditor || auditor.role !== 'AUDITOR') {
       return NextResponse.json({ error: 'Audit officer not found.' }, { status: 404 });
@@ -47,7 +48,8 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ error: 'Access forbidden: Administrator authority required.' }, { status: 403 });
     }
 
-    const { id: userId } = params;
+    const resolvedParams = await params;
+    const userId = resolvedParams?.id;
     const body = await request.json();
 
     let updated = null;

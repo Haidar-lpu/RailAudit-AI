@@ -20,7 +20,8 @@ export async function POST(request, { params }) {
       );
     }
 
-    const { id: complaintId } = params;
+    const resolvedParams = await params;
+    const complaintId = resolvedParams?.id;
     const body = await request.json();
     const { auditorId, remarks } = body;
 

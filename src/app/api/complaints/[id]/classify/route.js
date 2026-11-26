@@ -23,7 +23,8 @@ export async function POST(request, { params }) {
       );
     }
 
-    const { id } = params;
+    const resolvedParams = await params;
+    const id = resolvedParams?.id;
     if (!id) {
       return NextResponse.json(
         { error: 'Complaint identifier is required.' },
