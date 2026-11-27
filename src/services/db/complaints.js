@@ -379,9 +379,18 @@ export async function getPassengerDashboardStats(passengerId) {
       where: { submittedById: passengerId },
       orderBy: { createdAt: 'desc' },
       take: 5,
-      include: {
+      select: {
+        id: true,
+        complaintNumber: true,
+        trainNumber: true,
+        trainName: true,
+        foodItem: true,
+        category: true,
+        status: true,
+        priority: true,
+        createdAt: true,
         vendor: { select: { id: true, vendorName: true, station: true } },
-        images: true,
+        images: { select: { id: true, imageUrl: true } },
       },
     }),
   ]);

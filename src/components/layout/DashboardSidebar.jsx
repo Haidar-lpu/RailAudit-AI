@@ -50,9 +50,9 @@ export default function DashboardSidebar({ role = 'passenger', isOpen, onClose }
   const navItems = navConfigs[role] || navConfigs.passenger;
 
   const roleTitles = {
-    passenger: { badge: 'Passenger Portal', user: 'Arjun Verma', desc: 'PNR Verified' },
+    passenger: { badge: 'Passenger Portal', user: 'Passenger User', desc: 'Authenticated' },
     admin: { badge: 'Administrator', user: 'Central Railway Cell', desc: 'Super Admin' },
-    auditor: { badge: 'Audit Officer', user: 'Insp. Rajesh Kumar', desc: 'Northern Railway' },
+    auditor: { badge: 'Audit Officer', user: 'Field Audit Officer', desc: 'Railway Inspection' },
   };
 
   const currentRoleInfo = roleTitles[role];

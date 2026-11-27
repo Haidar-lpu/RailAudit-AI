@@ -85,6 +85,7 @@ model User {
   investigations        Investigation[]          @relation("AuditorInvestigations")
   statusHistoryChanges  ComplaintStatusHistory[] @relation("UserStatusChanges")
   sessions              Session[]
+  passwordResetTokens   PasswordResetToken[]
 
   @@index([role])
   @@index([status])
@@ -105,6 +106,28 @@ model Session {
   @@index([userId])
   @@index([sessionToken])
   @@map("sessions")
+}
+
+/// Password Reset OTP Tokens with Cryptographic Hashes and Single-Use Guarantees
+model PasswordResetToken {
+  id          String    @id @default(uuid())
+  userId      String
+  email       String
+  otpHash     String    // BCrypt or SHA-256 hash of the 6-digit OTP
+  expiresAt   DateTime  // 10 minutes from creation
+  attempts    Int       @default(0) // Maximum 5 attempts
+  verifiedAt  DateTime? // Timestamp when OTP was successfully verified
+  resetToken  String?   @unique // Cryptographic random token returned upon verification to authorize password reset
+  usedAt      DateTime? // Timestamp when the password was updated
+  createdAt   DateTime  @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([email])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
 }
 
 /// Licensed Railway Catering Vendors, Base Kitchens, and Pantry Contractors

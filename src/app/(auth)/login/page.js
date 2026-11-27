@@ -148,9 +148,12 @@ function LoginForm() {
           />
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[11px] text-slate-500">
-              Demo Passwords: <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-mono">Role@2026</code>
-            </span>
+            <Link
+              href="/forgot-password"
+              className="text-[12px] font-medium text-railway-800 hover:text-railway-950 hover:underline transition-colors"
+            >
+              Forgot Password?
+            </Link>
             <span className="text-[11px] text-slate-400">
               Secure Session
             </span>

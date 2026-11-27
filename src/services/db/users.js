@@ -208,4 +208,75 @@ export async function updateUserProfile({ userId, fullName, phone, adminId }) {
   });
 }
 
+/**
+ * Updates an authenticated user's own profile (self-service).
+ * Strict security: Only allows updating permitted fields (fullName, phone).
+ * Prevents modifying role, status, email, or other sensitive accounts.
+ * Checks for phone number uniqueness if modified.
+ */
+export async function updateSelfProfile({ userId, fullName, phone }) {
+  const existingUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, phone: true, status: true },
+  });
+
+  if (!existingUser || existingUser.status !== 'ACTIVE') {
+    throw new Error('Active user account required to update profile.');
+  }
+
+  const data = {};
+
+  if (fullName && typeof fullName === 'string') {
+    const trimmedName = fullName.trim();
+    if (trimmedName.length < 2) {
+      throw new Error('Full name must be at least 2 characters long.');
+    }
+    if (trimmedName.length > 100) {
+      throw new Error('Full name cannot exceed 100 characters.');
+    }
+    data.fullName = trimmedName;
+  }
+
+  if (phone !== undefined) {
+    const trimmedPhone = phone ? phone.trim() : null;
+    if (trimmedPhone) {
+      // Validate Indian phone format: optional +91 followed by 10 digits starting with 6-9
+      const phoneRegex = /^(\+91[\-\s]?)?[6-9]\d{9}$/;
+      if (!phoneRegex.test(trimmedPhone)) {
+        throw new Error('Please enter a valid 10-digit mobile number.');
+      }
+
+      // Check if phone is taken by another user
+      const duplicate = await prisma.user.findFirst({
+        where: {
+          phone: trimmedPhone,
+          id: { not: userId },
+        },
+        select: { id: true },
+      });
+
+      if (duplicate) {
+        throw new Error('This mobile number is already linked to another account.');
+      }
+    }
+    data.phone = trimmedPhone;
+  }
+
+  return prisma.user.update({
+    where: { id: userId },
+    data,
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      role: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+}
+
+
 

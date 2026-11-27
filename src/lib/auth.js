@@ -1,8 +1,13 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import * as React from 'react';
 import { cookies } from 'next/headers';
 import prisma from './prisma.js';
 import { AuthenticationError, AuthorizationError } from './errors.js';
+
+// Safe request-scoped deduplicator: uses React cache() when available (React Server Components)
+// or safely falls back to direct execution in non-RSC contexts.
+const requestCache = typeof React.cache === 'function' ? React.cache : (fn) => fn;
 
 export const SESSION_COOKIE_NAME = 'railaudit_session';
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -165,9 +170,11 @@ export async function deleteUserSessions(userId) {
 /**
  * Server-side helper for Next.js Server Components, Actions, and Route Handlers:
  * Reads session cookie and returns current sanitized user, or null if unauthenticated.
+ * Wrapped in requestCache() (React cache) for request-scoped deduplication so layout, page, and subcomponents
+ * within the same HTTP request share the database lookup without redundant queries.
  * @returns {Promise<Object | null>}
  */
-export async function getCurrentUser() {
+export const getCurrentUser = requestCache(async function getCurrentUser() {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -178,7 +185,7 @@ export async function getCurrentUser() {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * Require an authenticated user in Server Components / Actions / Route Handlers.
