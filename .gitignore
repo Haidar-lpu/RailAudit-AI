@@ -54,3 +54,4 @@ htmlcov/
 
 # Local complaint uploads
 /public/uploads/ 
+.vercel
